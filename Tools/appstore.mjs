@@ -9,6 +9,7 @@
 //   submit       submit both platform versions for review
 //   release      automatic release after approval, or --manual to release by hand
 //   testflight   create the "Primary Tech" external group if needed, beta info, What to Test, add builds, submit for beta review
+//   uploads      what became of each recent upload (state and errors), for a build that never shows up under status
 //   status       print versions, builds and review state
 //   profiles     reinstall the App Store provisioning profiles from the developer portal (--recreate: rebuild them for the current certificates)
 // Auth: App Store Connect API key at ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8.
@@ -87,6 +88,7 @@ const PLATFORMS = { ios: "IOS", tvos: "TV_OS" };
 function wanted() {
   const i = process.argv.indexOf("--platform");
   const p = i > 0 ? process.argv[i + 1] : "all";
+  if (p !== "all" && !PLATFORMS[p]) { console.error(`unknown platform "${p}": use ${Object.keys(PLATFORMS).join(", ")} or all`); process.exit(1); }
   return p === "all" ? Object.values(PLATFORMS) : [PLATFORMS[p]];
 }
 async function version(appId, platform) {
@@ -202,10 +204,11 @@ async function attach() {
   const a = await app();
   for (const platform of wanted()) {
     const v = await version(a.id, platform);
-    // Newest processed build for this platform (build numbers may differ between platforms).
-    const builds = await get(`/builds?filter[app]=${a.id}&filter[preReleaseVersion.platform]=${platform}&sort=-uploadedDate&limit=10`);
+    // This release's build only: taking the newest processed one would attach the previous
+    // version's build while the new one is still processing, or after Apple turned it down.
+    const builds = await get(`/builds?filter[app]=${a.id}&filter[preReleaseVersion.platform]=${platform}&filter[version]=${BUILD}&sort=-uploadedDate&limit=10`);
     const build = builds.data.find((b) => b.attributes.processingState === "VALID");
-    if (!build) { console.log(`${platform}: no processed build yet (${builds.data.map((b) => b.attributes.version + ":" + b.attributes.processingState).join(", ") || "none"})`); continue; }
+    if (!build) { console.log(`${platform}: build ${BUILD} not processed yet (${builds.data.map((b) => b.attributes.version + ":" + b.attributes.processingState).join(", ") || "not listed; see the uploads command"})`); continue; }
     await patch(`/appStoreVersions/${v.id}/relationships/build`, { data: { type: "builds", id: build.id } });
     console.log(`${platform}: attached build ${build.attributes.version} (${build.id})`);
   }
@@ -318,6 +321,17 @@ async function status() {
   }
 }
 
+/// What became of each recent upload. A build Apple turns down during processing never shows up
+/// under `status`; this lists the upload itself with its state and any errors.
+async function uploads() {
+  const a = await app();
+  const list = await get(`/apps/${a.id}/buildUploads?limit=10&sort=-uploadedDate`);
+  for (const u of list.data) {
+    const at = u.attributes;
+    console.log(`${at.platform} ${at.cfBundleShortVersionString} (${at.cfBundleVersion}) uploaded ${at.uploadedDate ?? at.createdDate}: ${JSON.stringify(at.state)}`);
+  }
+}
+
 /// Release type: automatic after App Review approval, or `--manual` to release by hand.
 async function release() {
   const a = await app();
@@ -416,7 +430,7 @@ async function profiles() {
   }
 }
 
-const commands = { metadata, screenshots, attach, submit, status, prepare, cancel, release, testflight, verify, profiles };
+const commands = { metadata, screenshots, attach, submit, status, prepare, cancel, release, testflight, verify, profiles, uploads };
 const cmd = commands[process.argv[2]];
-if (!cmd) { console.error("usage: node Tools/appstore.mjs status|metadata|attach|release|testflight|submit|screenshots|prepare|cancel [--platform ios|mac|all]"); process.exit(1); }
+if (!cmd) { console.error("usage: node Tools/appstore.mjs status|metadata|attach|release|testflight|submit|screenshots|prepare|cancel|uploads [--platform ios|mac|all]"); process.exit(1); }
 cmd().catch((e) => { console.error(e.message); process.exit(1); });
