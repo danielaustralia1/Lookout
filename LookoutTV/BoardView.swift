@@ -106,6 +106,7 @@ struct BoardView: View {
                     }
                 }
                 .frame(width: BoardTheme.leftWidth)
+                .focusSection()
 
                 VStack(spacing: BoardTheme.gutter) {
                     AgendaPanel(events: events, settings: settings, hasConfig: snapshot.hasConfig)
@@ -125,18 +126,32 @@ struct BoardView: View {
                         }
                     }
                     .frame(width: BoardTheme.rightWidth)
+                    // The remote moves focus in straight lines. The settings
+                    // button sits above the column's right edge and camera
+                    // tiles can sit at its left, so without a section the
+                    // two could not reach each other.
+                    .focusSection()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .overlay(alignment: .topTrailing) {
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape.fill")
+        .overlay(alignment: .top) {
+            // A strip across the whole top edge, so Up from anywhere on the
+            // board finds the settings button in its corner.
+            HStack {
+                Spacer(minLength: 0)
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                }
+                .buttonStyle(GlassIconButtonStyle())
+                .accessibilityIdentifier("settings")
+                .accessibilityLabel(Text("Settings"))
+                .offset(x: 22, y: -22)
             }
-            .buttonStyle(GlassIconButtonStyle())
-            .offset(x: 22, y: -22)
+            .frame(maxWidth: .infinity)
+            .focusSection()
         }
         .task(id: settings.locationKey) {
             await weather.run(latitude: settings.latitude, longitude: settings.longitude)
@@ -201,9 +216,14 @@ struct BoardView: View {
             CamerasPanel(cameras: cameras, isReady: home.isReady, isDenied: home.isDenied,
                          noneChosen: SourceSelection.isNone(snapshot.selectedCameraIDs),
                          chosenElsewhere: cameras.isEmpty && !camerasInScope.isEmpty ? activeHome?.name : nil,
-                         showsHomeNames: showsHomeNames) { camera in
+                         showsHomeNames: showsHomeNames,
+                         sharesColumn: snapshot.rightColumn.count > 2) { camera in
                 liveCamera = camera
             }
+            // Tiles keep their shape by shrinking, so next to panels that
+            // take all the height they can get the card would be squeezed
+            // down to thumbnails. It takes the height its tiles need.
+            .fixedSize(horizontal: false, vertical: true)
         case .home:
             let statuses = visibleStatuses(snapshot)
             HomePanel(items: statuses, isReady: home.isReady, isDenied: home.isDenied,

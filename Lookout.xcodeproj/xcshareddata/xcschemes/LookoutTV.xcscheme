@@ -39,6 +39,17 @@
                ReferencedContainer = "container:Lookout.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "000000000000000500000000"
+               BuildableName = "LookoutTVUITests.xctest"
+               BlueprintName = "LookoutTVUITests"
+               ReferencedContainer = "container:Lookout.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
          <CommandLineArgument

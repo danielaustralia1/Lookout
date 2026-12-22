@@ -14,9 +14,17 @@ struct CamerasPanel: View {
     var chosenElsewhere: String? = nil
     /// Every home is on this board: captions say which home a camera is in.
     var showsHomeNames = false
+    /// Two other panels share the column, so two cameras sit side by side
+    /// instead of one above the other.
+    var sharesColumn = false
     let open: (CameraEntry) -> Void
 
     private let tileSpacing: CGFloat = 16
+
+    /// One camera, or two with room to spare, get the full width each.
+    private var isStacked: Bool {
+        cameras.count == 1 || (cameras.count == 2 && !sharesColumn)
+    }
 
     var body: some View {
         BoardCard(title: String(localized: "Cameras"), symbolName: "video.fill") {
@@ -31,7 +39,7 @@ struct CamerasPanel: View {
                     message(noneChosen ? String(localized: "No cameras chosen. Pick some in the Lookout app on your iPhone.")
                                        : String(localized: "No HomeKit cameras in this home."))
                 }
-            } else if cameras.count <= 2 {
+            } else if isStacked {
                 VStack(spacing: tileSpacing) {
                     ForEach(cameras) { camera in
                         tile(camera)
@@ -58,10 +66,12 @@ struct CamerasPanel: View {
         Button {
             open(camera)
         } label: {
-            CameraTile(camera: camera, compact: cameras.count > 2, showsHomeName: showsHomeNames)
+            CameraTile(camera: camera, compact: !isStacked, showsHomeName: showsHomeNames)
                 .aspectRatio(16 / 9, contentMode: .fit)
         }
         .buttonStyle(CameraTileButtonStyle())
+        .accessibilityIdentifier("camera.\(camera.id)")
+        .accessibilityLabel(Text(camera.name))
     }
 }
 
@@ -231,6 +241,8 @@ struct LiveCameraView: View {
             .background(.regularMaterial, in: Capsule())
             .padding(40)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("live-camera")
         .task(id: camera.id) { await feed.run(live: true) }
     }
 }

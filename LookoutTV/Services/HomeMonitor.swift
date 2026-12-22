@@ -69,6 +69,16 @@ final class HomeMonitor: NSObject, HMHomeManagerDelegate, HMAccessoryDelegate {
                 HomeStatusItem(id: "demo-7", name: "Christmas Tree", room: "Living Room", home: "Home", kind: .outlet, symbolName: "powerplug",
                                stateText: String(localized: "Off"), isAlert: false, isReachable: true, celsius: nil),
             ]
+            // `-LookoutDemoCameras 2` shows that many sample cameras, to try the
+            // layouts for none, one, two and a grid.
+            let args = CommandLine.arguments
+            if let i = args.firstIndex(of: "-LookoutDemoCameras"), i + 1 < args.count, let count = Int(args[i + 1]) {
+                let extra = ["Garden Camera", "Garage Camera"]
+                for (index, name) in extra.enumerated() where cameras.count < count {
+                    cameras.append(CameraEntry(id: "demo-cam-extra-\(index)", name: name, room: "Outside", home: "Home", profile: nil))
+                }
+                cameras = Array(cameras.prefix(max(0, count)))
+            }
             homes = [HomeRef(id: "demo-home", name: "Home")]
             if LookoutStore.demoHasTwoHomes {
                 cameras.append(CameraEntry(id: "demo-cam-4", name: "Dock Camera", room: "Outside", home: "Lake Cabin", profile: nil))
@@ -81,6 +91,19 @@ final class HomeMonitor: NSObject, HMHomeManagerDelegate, HMAccessoryDelegate {
                                    stateText: "", isAlert: false, isReachable: true, celsius: 17.5),
                 ]
                 homes.append(HomeRef(id: "demo-cabin", name: "Lake Cabin"))
+            }
+            // `-LookoutDemoHomeDelay 5` holds HomeKit back that many seconds, the
+            // way a real launch does: the board is up before the home answers.
+            if let i = args.firstIndex(of: "-LookoutDemoHomeDelay"), i + 1 < args.count, let delay = Double(args[i + 1]), delay > 0 {
+                let ready = (cameras, statuses, homes)
+                (cameras, statuses, homes) = ([], [], [])
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(delay))
+                    guard let self else { return }
+                    (self.cameras, self.statuses, self.homes) = ready
+                    self.isReady = true
+                }
+                return
             }
             isReady = true
             return
