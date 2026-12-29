@@ -62,6 +62,12 @@ struct BoardView: View {
     /// at the next launch. Longer than one poll, so a slow import passes.
     private static let storeGrace: Duration = .seconds(360)
 
+    /// Nothing covers the board and the app is in use. The controls only
+    /// fade while this is true.
+    private var isBoardOnTop: Bool {
+        !showSettings && liveCamera == nil && scenePhase == .active
+    }
+
     private var storeSnapshot: BoardSnapshot {
         BoardSnapshot(config: BoardConfig.ranked(configs).first)
     }
@@ -156,7 +162,10 @@ struct BoardView: View {
         }
         .environment(\.controlsHidden, activity.controlsHidden)
         .background(RemoteActivityObserver(activity: activity))
-        .task(id: activity.lastUse) { await activity.hideWhenIdle() }
+        .task(id: isBoardOnTop ? activity.lastUse : nil) {
+            if isBoardOnTop { await activity.hideWhenIdle() }
+        }
+        .onChange(of: isBoardOnTop) { activity.reset() }
         .task(id: settings.locationKey) {
             await weather.run(latitude: settings.latitude, longitude: settings.longitude)
         }
@@ -182,7 +191,6 @@ struct BoardView: View {
         .onChange(of: scenePhase) { _, phase in
             // Back from sleep or the screen saver: do not wait for the next poll.
             if phase == .active {
-                activity.wake()
                 Task { await reader.refresh() }
             }
         }

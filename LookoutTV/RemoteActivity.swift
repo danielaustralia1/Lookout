@@ -51,6 +51,16 @@ final class RemoteActivity {
         lastUse = .now
     }
 
+    /// The board was covered or came back on top: start afresh, so nothing
+    /// carries over from Settings, a camera or sleep. Not part of `wake()`,
+    /// because `pressBegan()` sets `pressOnlyWoke` just before calling it.
+    func reset() {
+        controlsHidden = false
+        pressOnlyWoke = false
+        touchWokeAt = nil
+        lastUse = .now
+    }
+
     func hideWhenIdle() async {
         try? await Task.sleep(for: .seconds(Self.idleDelay))
         guard !Task.isCancelled else { return }
