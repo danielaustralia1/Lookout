@@ -1467,12 +1467,12 @@
         }
       }
     },
-    "Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app.": {
+    "Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app. If Notify is on for an automation, make sure Confirm Before Run is off. In the shortcut’s info, under Privacy, make sure Allow Running When Locked is on.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veröffentlicht, wenn du die App „Kalender“ schließt, und alle 3 Stunden, ohne dass du Lookout öffnest. Füge den Kurzbefehl hinzu und schalte dann seine Automation in der App „Kurzbefehle“ ein."
+            "value": "Veröffentlicht, wenn du die App „Kalender“ schließt, und alle 3 Stunden, ohne dass du Lookout öffnest. Füge den Kurzbefehl hinzu und schalte dann seine Automation in der App „Kurzbefehle“ ein. Wenn bei einer Automation „Benachrichtigen“ eingeschaltet ist, muss „Vor dem Ausführen bestätigen“ ausgeschaltet sein. In den Infos des Kurzbefehls muss unter „Datenschutz“ die Option „Ausführung im Sperrzustand erlauben“ eingeschaltet sein."
           }
         }
       }
@@ -1773,6 +1773,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tippe auf „Suchen“ und „Automation“ und wähle „Tageszeit“. Stelle eine Uhrzeit ein und wiederhole das für jede weitere, jeweils im Abstand von drei Stunden."
+          }
+        }
+      }
+    },
+    "Tap the arrow on each automation. If Notify is on, make sure Confirm Before Run is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe bei jeder Automation auf den Pfeil. Wenn „Benachrichtigen“ eingeschaltet ist, muss „Vor dem Ausführen bestätigen“ ausgeschaltet sein."
+          }
+        }
+      }
+    },
+    "Tap the info button, then Privacy, and make sure Allow Running When Locked is on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf die Infotaste und dann auf „Datenschutz“. „Ausführung im Sperrzustand erlauben“ muss eingeschaltet sein."
           }
         }
       }

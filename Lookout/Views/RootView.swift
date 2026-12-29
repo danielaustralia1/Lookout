@@ -207,7 +207,7 @@ private struct SettingsList: View {
             if AutomationSetup.sharedShortcut() == nil {
                 Text("Publish when you close the Calendar app and every 3 hours, without opening Lookout.")
             } else {
-                Text("Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app.")
+                Text("Publish when you close the Calendar app and every 3 hours, without opening Lookout. Add the shortcut, then turn on its automation in the Shortcuts app. If Notify is on for an automation, make sure Confirm Before Run is off. In the shortcut’s info, under Privacy, make sure Allow Running When Locked is on.")
             }
         }
     }

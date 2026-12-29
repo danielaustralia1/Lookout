@@ -7,7 +7,9 @@ nonisolated enum AutomationSetup {
     // │ TO DO BEFORE RELEASE: paste the iCloud link of the ready-made       │
     // │ shortcut here. Make it with the released app: one "Publish now"     │
     // │ action, triggered when Calendar is closed and at a time of day      │
-    // │ every 3 hours. While this is empty, everyone gets the manual steps. │
+    // │ every 3 hours. Keep Confirm Before Run off on every trigger (it only│
+    // │ shows while Notify is on) and Allow Running When Locked on (info,   │
+    // │ Privacy). While this is empty, everyone gets the manual steps.      │
     // └─────────────────────────────────────────────────────────────────────┘
     static let sharedShortcutLink = ""
 
@@ -51,6 +53,8 @@ struct AutomationsView: View {
             step(2, "Tap Automation, choose App and set it to run when Calendar is closed.")
             step(3, "Tap Search, then Automation, and choose Time of Day. Set a time and repeat for each one, three hours apart.")
             step(4, "Search for Publish now and add it.")
+            step(5, "Tap the arrow on each automation. If Notify is on, make sure Confirm Before Run is off.")
+            step(6, "Tap the info button, then Privacy, and make sure Allow Running When Locked is on.")
         } header: {
             Text("When you close Calendar and every 3 hours")
         } footer: {
